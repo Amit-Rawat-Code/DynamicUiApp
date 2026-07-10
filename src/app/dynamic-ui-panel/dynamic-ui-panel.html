@@ -1,0 +1,531 @@
+<div class="main-container">
+  <!-- LEFT PANEL -->
+  <div class="side-panel left" [class.closed]="!isLeftPanelOpen">
+    <!-- Toggle Button -->
+    <button class="toggle-btn-left" (click)="toggleLeftPanel()">
+      <i class="bi bi-arrow-left-circle"></i>
+    </button>
+    <div class="panel-header" *ngIf="isLeftPanelOpen">
+      <span class="title">Components</span>
+    </div>
+
+    <!-- COLLAPSED LABEL -->
+    <div class="collapsed-label" *ngIf="!isLeftPanelOpen" (click)="toggleLeftPanel()">
+      Components
+    </div>
+
+    <div class="panel-content" *ngIf="isLeftPanelOpen">
+      <!-- your existing component list -->
+      <div
+        cdkDropList
+        id="componentList"
+        [cdkDropListConnectedTo]="['layoutList']"
+        [cdkDropListData]="components"
+        class="border p-2"
+      >
+        <div *ngFor="let comp of components" cdkDrag [cdkDragData]="comp" class="component-card">
+          <span>{{ comp.name }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center-panel">
+    <!-- KEEP YOUR EXISTING CENTER CODE HERE -->
+    <div class="top-bar">
+      <button [class.disabled]="history.length <= 1" class="btn btn-warning me-2" (click)="undo()">
+        <i class="bi bi-arrow-counterclockwise"></i> <span>Undo</span>
+      </button>
+      <button [class.disabled]="redoStack.length == 0" class="btn btn-light me-2" (click)="redo()">
+        <i class="bi bi-arrow-clockwise"></i><span>Redo</span>
+      </button>
+      <div *ngIf="previewMode" class="text-end mb-2" style="display: inline-block">
+        <button class="btn-icon" (click)="downloadPDF()">
+          <i class="bi bi-filetype-pdf"></i><span>Download PDF</span>
+        </button>
+      </div>
+
+      <button class="btn btn-primary float-end" (click)="togglePreview()">
+        {{ previewMode ? 'Edit Mode' : 'Preview Mode' }}
+      </button>
+    </div>
+
+    <div *ngIf="!previewMode">
+      <h5>Layout Builder</h5>
+
+      <div
+        cdkDropList
+        id="layoutList"
+        [cdkDropListConnectedTo]="['componentList']"
+        [cdkDropListData]="layout"
+        (cdkDropListDropped)="drop($event)"
+        class="border p-3"
+        style="min-height: 300px"
+      >
+        <div *ngFor="let item of layout" cdkDrag class="section-card">
+          <!-- Header -->
+          <div class="section-header">
+            <strong (click)="selectComponent(item)" class="section-title">
+              {{ item.name }}
+            </strong>
+
+            <div class="actions">
+              <button
+                class="icon-btn blue"
+                (click)="openComponentProperties(item, $event)"
+                title="Open Control Panel"
+              >
+                <i class="bi bi-gear-fill"></i>
+              </button>
+              <button
+                class="icon-btn red"
+                (click)="deleteComponent(item, $event)"
+                title="Delete Component"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- ✅ FIELD DROP ZONE -->
+          <div
+            class="row"
+            cdkDropList
+            cdkDropListOrientation="mixed"
+            [id]="'fieldList_' + item.id"
+            [cdkDropListData]="item.fields"
+            [cdkDropListConnectedTo]="getConnectedLists(item.id)"
+            (cdkDropListDropped)="dropField($event, item)"
+          >
+            <div
+              *ngFor="let field of item.fields"
+              cdkDrag
+              [cdkDragDisabled]="false"
+              [class.border-primary]="field === selectedField"
+              class="field-card"
+              [ngClass]="'col-md-' + (field.colSize || 12)"
+            >
+              <!-- ✅ Drag Handle -->
+              <div class="field-header">
+                <div class="action">
+                  <span
+                    cdkDragHandle
+                    title="Drag to change position"
+                    (click)="$event.stopPropagation()"
+                    style="cursor: move"
+                    ><i class="bi bi-arrows-move"></i
+                  ></span>
+                  <span
+                    style="cursor: pointer"
+                    title="Copy"
+                    (click)="duplicateField(field, item); $event.stopPropagation()"
+                    >⧉</span
+                  >
+                </div>
+                <div class="actions">
+                  <span class="btn" title="Edit" (click)="onEditClick(field, $event)">
+                    <i class="bi bi-pencil-square"></i>
+                  </span>
+                  <span class="btn" (click)="removeField(field.id)"
+                    ><i class="bi bi-trash"></i
+                  ></span>
+                </div>
+              </div>
+
+              <input class="form-control mb-1" [placeholder]="field.label" disabled />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-success mt-3" (click)="saveLayout()">Save Layout</button>
+    </div>
+
+    <!-- PREVIEW MODE -->
+    <div *ngIf="previewMode">
+      <div #pdfContent id="pdfContent" class="p-3 bg-white">
+        <div *ngFor="let section of layout">
+          <h5>{{ section.name }}</h5>
+
+          <div class="row">
+            <ng-container *ngFor="let field of section.fields">
+              <div
+                *ngIf="shouldShowField(field)"
+                [ngClass]="'col-md-' + (field.colSize || 12)"
+                class="mb-2"
+              >
+                <label>
+                  {{ field.label }}
+                  <span *ngIf="field.required" class="text-danger">*</span>
+                </label>
+
+                <!-- TEXT -->
+                <input
+                  *ngIf="field.type == 'text'"
+                  class="form-control"
+                  [(ngModel)]="formData[field.id]"
+                />
+
+                <!-- DATE -->
+                <input
+                  *ngIf="field.type == 'date'"
+                  type="date"
+                  class="form-control"
+                  [(ngModel)]="formData[field.id]"
+                />
+
+                <!-- NUMBER -->
+                <input
+                  *ngIf="field.type == 'number'"
+                  type="number"
+                  class="form-control"
+                  [(ngModel)]="formData[field.id]"
+                />
+
+                <!-- TEXTAREA -->
+                <textarea
+                  *ngIf="field.type == 'textarea'"
+                  class="form-control"
+                  [(ngModel)]="formData[field.id]"
+                ></textarea>
+
+                <!-- DROPDOWN -->
+                <select
+                  *ngIf="field.type == 'dropdown'"
+                  class="form-control"
+                  [(ngModel)]="formData[field.id]"
+                >
+                  <option *ngFor="let opt of field.options">{{ opt }}</option>
+                </select>
+
+                <!-- CHECKBOX -->
+                <input
+                  *ngIf="field.type == 'checkbox'"
+                  class="ms-2"
+                  type="checkbox"
+                  [(ngModel)]="formData[field.id]"
+                />
+
+                <!-- RADIO -->
+                <div *ngIf="field.type == 'radio'">
+                  <div *ngFor="let opt of field.options">
+                    <input type="radio" [value]="opt" [(ngModel)]="formData[field.id]" /> {{ opt }}
+                  </div>
+                </div>
+
+                <!-- CHECKBOX LIST -->
+                <div *ngIf="field.type == 'checkboxList'">
+                  <div *ngFor="let opt of field.options">
+                    <input type="checkbox" (change)="onCheckboxChange(field.id, opt, $event)" />
+                    {{ opt }}
+                  </div>
+                </div>
+
+                <!-- IMAGE -->
+                <input
+                  *ngIf="field.type == 'image'"
+                  type="file"
+                  class="form-control"
+                  (change)="onFileChange($event, field.id)"
+                />
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary mt-3" (click)="submitForm()">Submit Form</button>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="side-panel right" [class.closed]="!isRightPanelOpen">
+    <!-- Toggle Button -->
+    <button class="toggle-btn-right" (click)="toggleRightPanel()">
+      <i class="bi bi-gear-fill"></i>
+    </button>
+    <div class="panel-header-right" *ngIf="isRightPanelOpen">
+      <span class="title">Properties</span>
+    </div>
+
+    <!-- COLLAPSED LABEL -->
+    <div class="collapsed-label" *ngIf="!isRightPanelOpen" (click)="toggleRightPanel()">
+      Properties
+    </div>
+
+    <div class="panel-content" *ngIf="isRightPanelOpen">
+      <!-- KEEP YOUR EXISTING RIGHT PANEL CODE -->
+      <div *ngIf="isPropertyVisible">
+        <!-- ================= COMPONENT SETTINGS ================= -->
+        <div *ngIf="selectedComponent || selectedField">
+          <label
+            ><strong>{{ selectedComponent.name }}</strong></label
+          >
+          <!-- COLUMN -->
+          <input type="number" [(ngModel)]="selectedComponent.columns" class="form-control mb-2" />
+        </div>
+        <div *ngIf="selectedField || draftField">
+          <label>Column Width (1-12)</label>
+
+          <input
+            type="number"
+            [ngModel]="selectedField?.colSize || draftField?.colSize"
+            (ngModelChange)="onColSizeChange($event)"
+            min="1"
+            max="12"
+            class="form-control mb-2"
+          />
+        </div>
+
+        <!-- ================= FIELD SETTINGS ================= -->
+        <div *ngIf="selectedField" class="property-card">
+          <!-- HEADER -->
+          <div class="property-header">
+            <span class="title">Field Settings</span>
+            <button class="icon-btn red" (click)="closeSetting()">
+              <i class="bi bi-x-square"></i>
+            </button>
+          </div>
+
+          <!-- BASIC -->
+          <div class="property-section">
+            <label class="section-title">Basic</label>
+
+            <div class="form-group">
+              <label>Label</label>
+              <input [(ngModel)]="selectedField.label" class="form-control" />
+            </div>
+
+            <div class="form-group">
+              <label>Type</label>
+              <select [(ngModel)]="selectedField.type" class="form-control">
+                <option *ngFor="let t of fieldTypes">{{ t }}</option>
+              </select>
+            </div>
+
+            <div class="form-check">
+              <input type="checkbox" [(ngModel)]="selectedField.required" />
+              <label>Required</label>
+            </div>
+          </div>
+
+          <!-- VALIDATION -->
+          <div class="property-section">
+            <label class="section-title">Validation</label>
+
+            <!-- TEXT -->
+            <div *ngIf="['text', 'textarea'].includes(selectedField.type)">
+              <div class="form-group">
+                <label>Min Length</label>
+                <input [(ngModel)]="selectedField.minLength" class="form-control" />
+              </div>
+
+              <div class="form-group">
+                <label>Max Length</label>
+                <input [(ngModel)]="selectedField.maxLength" class="form-control" />
+              </div>
+            </div>
+
+            <!-- NUMBER / DATE -->
+            <div *ngIf="['number', 'date'].includes(selectedField.type)">
+              <div class="form-group">
+                <label>Min</label>
+                <input [(ngModel)]="selectedField.min" class="form-control" />
+              </div>
+
+              <div class="form-group">
+                <label>Max</label>
+                <input [(ngModel)]="selectedField.max" class="form-control" />
+              </div>
+            </div>
+
+            <!-- REGEX -->
+            <div class="form-group">
+              <label>Validation Type</label>
+              <select
+                [(ngModel)]="selectedField.validationId"
+                (ngModelChange)="onValidationChange($event)"
+                class="form-control"
+              >
+                <option *ngFor="let v of validationTypes" [value]="v.value">
+                  {{ v.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <!-- OPTIONS -->
+          <div
+            *ngIf="['dropdown', 'radio', 'checkboxList'].includes(selectedField.type)"
+            class="property-section"
+          >
+            <label class="section-title">Options</label>
+
+            <div
+              *ngFor="let opt of selectedField.options; let j = index; trackBy: trackByIndex"
+              class="option-item"
+            >
+              <span class="drag-icon">☰</span>
+
+              <input [(ngModel)]="selectedField.options[j]" class="form-control option-input" />
+
+              <button class="btn" (click)="selectedField.options.splice(j, 1)">
+                <i class="bi bi-x-circle"></i>
+              </button>
+            </div>
+
+            <div class="add-option-box">
+              <input
+                [(ngModel)]="selectedField.newOption"
+                placeholder="Add option"
+                class="form-control"
+              />
+
+              <button class="btn btn-primary btn-sm" (click)="addOption(selectedField)">Add</button>
+            </div>
+          </div>
+
+          <!-- CONDITION -->
+          <div class="property-section">
+            <label class="section-title">Conditions</label>
+
+            <div class="form-group">
+              <label>Field</label>
+              <select
+                [(ngModel)]="selectedField.conditionField"
+                (change)="onConditionFieldChange(selectedField)"
+                class="form-control"
+              >
+                <option [ngValue]="null">-- Select Field --</option>
+
+                <option
+                  *ngFor="let f of selectedComponent?.fields"
+                  [ngValue]="f.id"
+                  [disabled]="f.id === selectedField.id"
+                >
+                  {{ f.label }}
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Condition Type</label>
+              <select [(ngModel)]="selectedField.conditionType" class="form-control">
+                <option value="single">Single</option>
+                <option value="multiple">Multiple</option>
+              </select>
+            </div>
+
+            <!-- CONDITION VALUE -->
+            <div *ngIf="selectedField.conditionField">
+              <ng-container *ngIf="getConditionField(selectedField) as condField">
+                <!-- ✅ CHECKBOX CONDITION (ADD THIS) -->
+                <div *ngIf="condField.type === 'checkbox'">
+                  <select [(ngModel)]="selectedField.conditionValue" class="form-control">
+                    <option [ngValue]="true">Checked</option>
+                    <option [ngValue]="false">Unchecked</option>
+                  </select>
+                </div>
+
+                <!-- SINGLE -->
+                <div
+                  *ngIf="selectedField.conditionType === 'single' && condField.type !== 'checkbox'"
+                >
+                  <select
+                    *ngIf="['dropdown', 'radio'].includes(condField.type)"
+                    [(ngModel)]="selectedField.conditionValue"
+                    class="form-control"
+                  >
+                    <option *ngFor="let opt of condField.options" [value]="opt">
+                      {{ opt }}
+                    </option>
+                  </select>
+
+                  <input
+                    *ngIf="!['dropdown', 'radio', 'checkbox'].includes(condField.type)"
+                    [(ngModel)]="selectedField.conditionValue"
+                    class="form-control"
+                  />
+                </div>
+
+                <!-- MULTIPLE -->
+                <div
+                  *ngIf="
+                    selectedField.conditionType === 'multiple' && condField.type !== 'checkbox'
+                  "
+                >
+                  <div *ngFor="let opt of condField.options" class="checkbox-line">
+                    <input
+                      type="checkbox"
+                      (change)="onMultiConditionChange(selectedField, opt, $event)"
+                    />
+                    {{ opt }}
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= DRAFT FIELD ================= -->
+        <!-- <div *ngIf="draftField" class="border p-2 mt-2">
+          <label>Column Width (1-12)</label>
+          <input
+            type="number"
+            [(ngModel)]="draftField.colSize"
+            min="1"
+            max="12"
+            class="form-control mb-2"
+          />
+
+          <input [(ngModel)]="draftField.label" class="form-control mb-1" />
+
+          <select [(ngModel)]="draftField.type" class="form-control mb-1">
+            <option *ngFor="let t of fieldTypes">{{ t }}</option>
+          </select>
+
+          <div *ngIf="['dropdown', 'radio', 'checkboxList'].includes(draftField.type)">
+            <div *ngFor="let opt of draftField.options; let j = index">
+              <input [(ngModel)]="draftField.options[j]" class="form-control mb-1" />
+            </div>
+
+            <div class="d-flex gap-1">
+              <input
+                [(ngModel)]="draftField.newOption"
+                placeholder="Enter option"
+                class="form-control"
+              />
+
+              <button class="btn btn-sm btn-secondary" (click)="addOption(draftField)">
+                Add Option
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-success btn-sm mt-2" (click)="applyFieldChanges()">Apply</button>
+          <button class="btn btn-warning btn-sm mt-2 float-end" (click)="closeComponent()">
+            Close
+          </button>
+        </div> -->
+
+        <!-- FIELD PALETTE -->
+        <div *ngIf="showFieldPalette" class="field-palette">
+          <h6>Available Fields</h6>
+
+          <div
+            cdkDropList
+            id="fieldPalette"
+            [cdkDropListData]="fieldPalette"
+            [cdkDropListConnectedTo]="layout.map(x => 'fieldList_' + x.id)"
+          >
+            <div *ngFor="let f of fieldPalette" cdkDrag [cdkDragData]="f" class="palette-item">
+              <span class="icon">{{ f.icon }}</span>
+              <span>{{ f.label }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

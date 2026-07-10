@@ -1,0 +1,39 @@
+<div class="app-container">  
+  <div class="main-panel">
+    <app-left-panel [components]="components" [isOpen]="isLeftOpen" (toggle)="isLeftOpen = $event"></app-left-panel>
+    
+    <app-center-panel
+      [layout]="layout"
+      (drop)="onLayoutDrop($event)"
+      (select)="selectComponent($event)"
+      (sectionDrop)="onFieldDrop($event)"
+      (openProperty)="onOpenProperty($event)"
+      (edit)="onEdit($event)"
+      [previewMode]="previewMode"
+      (previewToggle)="togglePreview()"
+      (undo)="undo()"
+      (redo)="redo()"
+    ></app-center-panel>
+    
+    <app-property-panel 
+    [isOpen]="isRightOpen" 
+    (toggle)="isRightOpen = $event"
+    [selectedComponent]="selectedComponent"
+    [fieldTypes]="fieldTypes"
+    [fieldPalette]="fieldPalette"
+    [showFieldPalette]="showFieldPalette"
+    [layout]="layout"
+    [selectedField]="selectedField"
+    (closeSetting)="oncloseSetting()"
+    (addOptionEvent)="onAddOption($event)"
+    (FieldChange)="updateField($event)"
+    ></app-property-panel>      
+  </div>
+  <div class="text-center mt-3">
+    <button class="btn btn-success"
+    [disabled]="!hasValidLayout()"
+    (click)="saveLayout()">
+      Save Layout
+    </button>
+  </div>
+</div>

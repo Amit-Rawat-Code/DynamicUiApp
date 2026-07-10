@@ -1,0 +1,173 @@
+<!-- HEADER -->
+<div class="property-header">
+  <span class="title">Field Settings</span>
+  <button class="icon-btn red" (click)="closeSettingPanel()">
+    <i class="bi bi-x-square"></i>
+  </button>
+</div>
+
+<!-- BASIC -->
+<div class="property-section">
+  <div class="form-group">
+    <label>Label</label>
+    <input [(ngModel)]="selectedField.label" class="form-control" (ngModelChange)="onFieldChange('label',$event)" />
+  </div>
+
+  <div class="form-group">
+    <label>Type</label>
+    <select [(ngModel)]="selectedField.type" class="form-control">
+      <option *ngFor="let t of fieldTypes">{{ t }}</option>
+    </select>
+  </div>
+</div>
+
+<!-- VALIDATION -->
+<div class="property-section">
+  <!-- TEXT -->
+  <div class="form-check p-0">
+    <input type="checkbox" [(ngModel)]="selectedField.required" />
+    <label>Required</label>
+  </div>
+
+  <div *ngIf="['text', 'textarea'].includes(selectedField.type)">
+    <div class="form-group">
+      <label>Min Length</label>
+      <input [(ngModel)]="selectedField.minLength" class="form-control" />
+    </div>
+
+    <div class="form-group">
+      <label>Max Length</label>
+      <input [(ngModel)]="selectedField.maxLength" class="form-control" />
+    </div>
+  </div>
+
+  <!-- NUMBER / DATE -->
+  <div *ngIf="['number', 'date'].includes(selectedField.type)">
+    <div class="form-group">
+      <label>Min</label>
+      <input [(ngModel)]="selectedField.min" class="form-control" />
+    </div>
+
+    <div class="form-group">
+      <label>Max</label>
+      <input [(ngModel)]="selectedField.max" class="form-control" />
+    </div>
+  </div>
+
+  <!-- REGEX -->
+  <div class="form-group">
+    <label>Validation Type</label>
+    <select
+      [(ngModel)]="selectedField.validationId"
+      (ngModelChange)="onValidationChange($event)"
+      class="form-control"
+    >
+      <option *ngFor="let v of validationTypes" [value]="v.value">
+        {{ v.name }}
+      </option>
+    </select>
+  </div>
+</div>
+
+<!-- OPTIONS -->
+<div
+  *ngIf="['dropdown', 'radio', 'checkboxList'].includes(selectedField.type)"
+  class="property-section"
+>
+  <label class="section-title">Options</label>
+
+  <div
+    *ngFor="let opt of selectedField.options; let j = index; trackBy: trackByIndex"
+    class="option-item"
+  >
+    <div class="input-wrapper">
+      <input [(ngModel)]="selectedField.options[j]" class="form-control option-input" />
+
+      <button class="clear-btn bg-danger" (click)="selectedField.options.splice(j, 1)">
+        <i class="bi bi-x-circle"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="add-option-box">
+    <div class="input-wrapper">
+      <input [(ngModel)]="selectedField.newOption" placeholder="Add option" class="form-control" />
+
+      <button class="clear-btn bg-primary" (click)="addOption(selectedField)">
+        <i class="bi bi-plus-square"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CONDITION -->
+<div *ngIf="selectedComponent.fields.length > 1" class="property-section">
+  <label class="section-title">Conditions</label>
+
+  <div class="form-group">
+    <label>Field</label>
+    <select
+      [(ngModel)]="selectedField.conditionField"
+      (change)="onConditionFieldChange(selectedField)"
+      class="form-control"
+    >
+      <option [ngValue]="null">-- Select Field --</option>
+
+      <option
+        *ngFor="let f of selectedComponent?.fields"
+        [ngValue]="f.id"
+        [disabled]="f.id === selectedField.id"
+      >
+        {{ f.label }}
+      </option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Condition Type</label>
+    <select [(ngModel)]="selectedField.conditionType" class="form-control">
+      <option value="single">Single</option>
+      <option value="multiple">Multiple</option>
+    </select>
+  </div>
+
+  <!-- CONDITION VALUE -->
+  <div *ngIf="selectedField.conditionField">
+    <ng-container *ngIf="getConditionField(selectedField) as condField">
+      <!-- ✅ CHECKBOX CONDITION (ADD THIS) -->
+      <div *ngIf="condField.type === 'checkbox'">
+        <select [(ngModel)]="selectedField.conditionValue" class="form-control">
+          <option [ngValue]="true">Checked</option>
+          <option [ngValue]="false">Unchecked</option>
+        </select>
+      </div>
+
+      <!-- SINGLE -->
+      <div *ngIf="selectedField.conditionType === 'single' && condField.type !== 'checkbox'">
+        <select
+          *ngIf="['dropdown', 'radio'].includes(condField.type)"
+          [(ngModel)]="selectedField.conditionValue"
+          class="form-control"
+        >
+          <option *ngFor="let opt of condField.options" [value]="opt">
+            {{ opt }}
+          </option>
+        </select>
+
+        <input
+          *ngIf="!['dropdown', 'radio', 'checkbox'].includes(condField.type)"
+          [(ngModel)]="selectedField.conditionValue"
+          class="form-control"
+        />
+      </div>
+
+      <!-- MULTIPLE -->
+      <div *ngIf="selectedField.conditionType === 'multiple' && condField.type !== 'checkbox'">
+        <div *ngFor="let opt of condField.options" class="checkbox-line">
+          <input type="checkbox" (change)="onMultiConditionChange(selectedField, opt, $event)" />
+          {{ opt }}
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

@@ -1,0 +1,40 @@
+.property-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 1px 0px 4px 0;
+    border-bottom: 1px solid gray;
+}
+
+.add-option-box{
+    display: flex;
+    justify-content: space-between;
+}
+
+.option-item{
+    display: flex;
+    justify-content: space-between;
+}
+
+.input-wrapper{
+    position: relative;
+    width: 100%;
+}
+
+.option-input{
+    width: 100%;
+}
+
+.clear-btn{
+    position: absolute;
+    top: 5px;
+    right: 8px;
+    background: transparent;
+    cursor: pointer;
+    border: none;
+    color: white;
+}
+
+.property-section {
+    background-color: #f6efef;
+    padding: 2px 4px;
+}

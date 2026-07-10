@@ -1,0 +1,25 @@
+<div class="side-panel-left">
+  <div class="panel-toggle">    
+    <!-- Header -->
+    <div class="panel-header-right" *ngIf="isOpen">
+      <span class="title">Component</span>
+    </div>
+    <button class="toggle-btn-right"  (click)="togglePanel()">⚙</button>
+  </div>
+  <div *ngIf="!isOpen" class="collapsed-label" (click)="togglePanel()">
+    Component
+  </div>
+  <div class="comp-parent">    
+    <div
+      cdkDropList
+      id="componentList"
+      [cdkDropListConnectedTo]="['layoutList']"
+      [cdkDropListData]="components"
+      class="comp-child border p-2"
+    >
+      <div *ngFor="let comp of components" cdkDrag [cdkDragData]="comp" class="component-card">
+        <span>{{ comp.name }}</span>
+      </div>
+    </div>
+  </div>
+</div>

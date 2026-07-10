@@ -1,0 +1,70 @@
+<div class="admin-container">
+  <!-- SIDEBAR -->
+  <div class="sidebar" [class.collapsed]="isSidebarCollapsed">
+    <!-- LOGO -->
+    <div class="logo" (click)="goToHome()">
+      <!-- FULL LOGO -->
+      <img
+        *ngIf="!isSidebarCollapsed"
+        src="assets-public/images/dynamic.png"
+        alt="Logo"
+        class="logo-img full"
+        (error)="logoLoaded=false"
+      />
+
+      <!-- COLLAPSED LOGO -->
+      <img
+        *ngIf="isSidebarCollapsed"
+        src="assets-public/images/dynamic.png"
+        alt="Logo"
+        class="logo-img small"
+        (error)="logoLoaded=false"
+      />
+
+      <!-- FALLBACK (agar image load na ho) -->
+      <span *ngIf="!logoLoaded && !isSidebarCollapsed">MyAdmin</span>
+      <span *ngIf="!logoLoaded && isSidebarCollapsed">M</span>
+    </div>
+
+    <!-- MENU -->
+    <ul class="menu">
+      <!-- Layout List -->
+      <li routerLink="/layout-list" routerLinkActive="active">
+        <span class="icon"><i class="bi bi-file-earmark-text-fill"></i></span>
+        <span *ngIf="!isSidebarCollapsed">Layout List</span>
+      </li>
+
+      <!-- Create Layout -->
+      <li routerLink="/ui-builder" routerLinkActive="active">
+        <span class="icon"><i class="bi bi-file-earmark-plus-fill"></i></span>
+        <span *ngIf="!isSidebarCollapsed">Create Layout</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div class="main">
+    <!-- HEADER -->
+    <div class="header">
+      <!-- LEFT -->
+      <div class="header-left">
+        <button class="toggle-btn" (click)="toggleSidebar()">☰</button>
+        <h4 class="page-title">{{ pageTitle }}</h4>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="header-right">
+        <span class="username">Amit Rawat</span>
+
+        <div class="profile">
+          <img src="assets-public/images/user.png" />
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,26 @@
+<div class="section-card">
+  <div class="section-header">
+    <strong (click)="select.emit(section)">
+      {{ section.name }}
+    </strong>
+    <div class="action">
+      <button class="btn btn-primary" (click)="openPropertySetting()">
+        <i class="bi bi-gear-wide-connected"></i>
+      </button>
+      <button class="btn btn-danger"><i class="bi bi-calendar2-x"></i></button>
+    </div>
+  </div>
+
+  <div
+    cdkDropList
+    [id]="'fieldList_' + section.id"
+    [cdkDropListData]="section.fields"
+    [cdkDropListConnectedTo]="['fieldPalette']"
+    (cdkDropListDropped)="onDrop($event)"
+    class="drop-section row"
+  >
+    <div *ngFor="let field of section.fields" [ngClass]="'col-md-' + (field.colSize || 12)" cdkDrag>
+      <app-field-panel [field]="field" (edit)="edit.emit($event)"></app-field-panel>      
+    </div>
+  </div>
+</div>

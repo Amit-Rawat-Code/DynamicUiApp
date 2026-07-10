@@ -1,0 +1,17 @@
+<!-- rxjs-demo.component.html -->
+
+<div style="padding:20px; max-width:500px;">
+  <h3>RxJS Search Demo</h3>
+
+  <input
+    type="text"
+    [formControl]="searchControl"
+    placeholder="Type to search..."
+    style="width:100%; padding:8px;"
+  />
+
+  <p><strong>Typed Value:</strong> {{ latestValue }}</p>
+
+  <p><strong>API Result:</strong></p>
+  <pre>{{ result | json }}</pre>
+</div>

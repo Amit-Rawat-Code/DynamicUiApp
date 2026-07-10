@@ -1,0 +1,18 @@
+.field-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+
+.field-header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.action {
+    display: flex;
+    width: 60px;
+    justify-content: space-between;
+}

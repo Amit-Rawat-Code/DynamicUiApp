@@ -1,0 +1,21 @@
+.section-card {
+  border: 1px solid #dee2e6;
+  padding: 5px 5px 20px;
+  border-radius: 5px;
+  margin-bottom: 1px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.action {
+  display: flex;
+  gap: 1px;
+}
+
+.drop-section {
+  margin: 10px 0 10px 0;
+  min-height: 100px;
+}

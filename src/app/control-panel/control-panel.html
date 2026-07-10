@@ -1,0 +1,15 @@
+<div class="field-palette">
+  <h6>Available Fields</h6>
+
+  <div
+    cdkDropList
+    id="fieldPalette"
+    [cdkDropListData]="fieldPalette"
+    [cdkDropListConnectedTo]="connectedLists"
+  >
+    <div *ngFor="let f of fieldPalette" cdkDrag [cdkDragData]="f" class="palette-item">
+      <span class="icon">{{ f.icon }}</span>
+      <span>{{ f.label }}</span>
+    </div>
+  </div>
+</div>

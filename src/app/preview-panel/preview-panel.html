@@ -1,0 +1,91 @@
+<div #pdfContent id="pdfContent" class="p-3 bg-white">
+  <div *ngFor="let section of layout">
+    <h5>{{ section.name }}</h5>
+
+    <div class="row">
+      <ng-container *ngFor="let field of section.fields">
+        <div
+          *ngIf="shouldShowField(field)"
+          [ngClass]="'col-md-' + (field.colSize || 12)"
+          class="mb-2"
+        >
+          <label>
+            {{ field.label }}
+            <span *ngIf="field.required" class="text-danger">*</span>
+          </label>
+
+          <!-- TEXT -->
+          <input
+            *ngIf="field.type == 'text'"
+            class="form-control"
+            [(ngModel)]="formData[field.id]"
+          />
+
+          <!-- DATE -->
+          <input
+            *ngIf="field.type == 'date'"
+            type="date"
+            class="form-control"
+            [(ngModel)]="formData[field.id]"
+          />
+
+          <!-- NUMBER -->
+          <input
+            *ngIf="field.type == 'number'"
+            type="number"
+            class="form-control"
+            [(ngModel)]="formData[field.id]"
+          />
+
+          <!-- TEXTAREA -->
+          <textarea
+            *ngIf="field.type == 'textarea'"
+            class="form-control"
+            [(ngModel)]="formData[field.id]"
+          ></textarea>
+
+          <!-- DROPDOWN -->
+          <select
+            *ngIf="field.type == 'dropdown'"
+            class="form-control"
+            [(ngModel)]="formData[field.id]"
+          >
+            <option *ngFor="let opt of field.options">{{ opt }}</option>
+          </select>
+
+          <!-- CHECKBOX -->
+          <input
+            *ngIf="field.type == 'checkbox'"
+            class="ms-2"
+            type="checkbox"
+            [(ngModel)]="formData[field.id]"
+          />
+
+          <!-- RADIO -->
+          <div *ngIf="field.type == 'radio'">
+            <div *ngFor="let opt of field.options">
+              <input type="radio" [value]="opt" [(ngModel)]="formData[field.id]" /> {{ opt }}
+            </div>
+          </div>
+
+          <!-- CHECKBOX LIST -->
+          <div *ngIf="field.type == 'checkboxList'">
+            <div *ngFor="let opt of field.options">
+              <input type="checkbox" (change)="onCheckboxChange(field.id, opt, $event)" />
+              {{ opt }}
+            </div>
+          </div>
+
+          <!-- IMAGE -->
+          <input
+            *ngIf="field.type == 'image'"
+            type="file"
+            class="form-control"
+            (change)="onFileChange($event, field.id)"
+          />
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>
+<button class="btn btn-primary mt-3" (click)="submitForm()">Submit Form</button>

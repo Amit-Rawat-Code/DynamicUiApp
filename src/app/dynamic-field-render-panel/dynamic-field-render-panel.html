@@ -1,0 +1,49 @@
+<div [ngSwitch]="field.type">
+  <!-- TEXT -->
+  <input *ngSwitchCase="'text'" class="form-control" [(ngModel)]="formData[field.id]" />
+
+  <!-- NUMBER -->
+  <input
+    *ngSwitchCase="'number'"
+    type="number"
+    class="form-control"
+    [(ngModel)]="formData[field.id]"
+  />
+
+  <!-- DATE -->
+  <input *ngSwitchCase="'date'" type="date" class="form-control" [(ngModel)]="formData[field.id]" />
+
+  <!-- TEXTAREA -->
+  <textarea
+    *ngSwitchCase="'textarea'"
+    class="form-control"
+    [(ngModel)]="formData[field.id]"
+  ></textarea>
+
+  <!-- DROPDOWN -->
+  <select *ngSwitchCase="'dropdown'" class="form-control" [(ngModel)]="formData[field.id]">
+    <option *ngFor="let opt of field.options">{{ opt }}</option>
+  </select>
+
+  <!-- CHECKBOX -->
+  <input *ngSwitchCase="'checkbox'" type="checkbox" [(ngModel)]="formData[field.id]" />
+
+  <!-- RADIO -->
+  <div *ngSwitchCase="'radio'">
+    <div *ngFor="let opt of field.options">
+      <input type="radio" [value]="opt" [(ngModel)]="formData[field.id]" />
+      {{ opt }}
+    </div>
+  </div>
+
+  <!-- CHECKBOX LIST -->
+  <div *ngSwitchCase="'checkboxList'">
+    <div *ngFor="let opt of field.options">
+      <input type="checkbox" (change)="onCheckboxChange(opt, $event)" />
+      {{ opt }}
+    </div>
+  </div>
+
+  <!-- IMAGE -->
+  <input *ngSwitchCase="'image'" type="file" class="form-control" (change)="onFileChange($event)" />
+</div>

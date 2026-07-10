@@ -1,0 +1,67 @@
+<div class="side-panel right" >
+
+  <!-- Toggle -->
+   <div class="panel-toggle">    
+     <button class="toggle-btn-right" (click)="togglePanel()">
+       ⚙
+     </button>
+   
+     <!-- Header -->
+     <div class="panel-header-right" *ngIf="isOpen">
+       <span class="title">Properties</span>
+     </div>
+   </div>
+
+  <!-- Collapsed -->
+  <div *ngIf="!isOpen" class="collapsed-label" (click)="togglePanel()">
+    Properties
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="selectedComponent" class="panel-content">
+
+    <!-- COMPONENT SETTINGS -->
+    <div *ngIf="selectedComponent">
+      <label><strong>{{ selectedComponent.name }}</strong></label>
+
+      <input type="number"
+             [(ngModel)]="selectedComponent.columns"
+             class="form-control mb-2" />
+    </div>
+
+    <!-- COLUMN WIDTH -->
+    <div *ngIf="selectedField">
+      <label>Column Width (1-12)</label>
+
+      <input type="number"
+             [(ngModel)]="selectedField.colSize"
+             (ngModelChange)="onColSizeChange($event)"
+             class="form-control mb-2" />
+    </div>
+
+    <!-- FIELD SETTINGS -->
+    <div *ngIf="selectedField">
+
+      <app-control-setting
+      [selectedField]="selectedField"
+      [selectedComponent]="selectedComponent"
+      [fieldTypes]="fieldTypes"
+      [validationTypes]="validationTypes"
+      (closeSetting)="oncloseSetting()"
+      (ValidationChange)="onValidationChange($event)"
+      (Option)="addOption($event)"
+      (ConditionFieldChange)="onConditionFieldChange($event)"
+      (ConditionField)="onConditionField($event)"
+      (multiConditionChange)="onmultiConditionChange($event)"
+      (FieldChange)="onFieldChange($event)"
+      ></app-control-setting>
+
+    </div>
+    <div *ngIf="showFieldPalette">      
+      <app-control-panel
+      [fieldPalette]="fieldPalette"
+      [layout]="layout"
+      ></app-control-panel>
+    </div>
+  </div>
+</div>

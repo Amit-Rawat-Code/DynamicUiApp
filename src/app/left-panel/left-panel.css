@@ -1,0 +1,37 @@
+.component-card {
+  padding: 8px;
+  margin-bottom: 2px;
+  border-radius: 5px;
+  cursor: move;
+  background-color: white;
+}
+.panel-toggle{
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 13px;
+}
+
+.collapsed-label{
+    writing-mode: vertical-rl;
+    text-align: center;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 400;
+    color: #555;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.comp-parent{
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 120px);
+    background-color: #ded9d5;
+}
+
+.comp-child{
+    flex: 1;
+}

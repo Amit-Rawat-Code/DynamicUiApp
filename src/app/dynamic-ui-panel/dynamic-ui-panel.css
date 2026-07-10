@@ -1,0 +1,410 @@
+/* .field-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+} */
+
+.field-wrapper{
+  display: inline-block;
+}
+.main-container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* SIDE PANELS */
+.side-panel {
+  width: 260px;
+  transition: all 0.3s ease;
+  position: relative;
+  background: #f8f9fa;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.side-panel.left {
+  border-right: 1px solid #ddd;
+}
+
+/* RIGHT PANEL BORDER FIX */
+.side-panel.right {
+  border-right: none;
+  border-left: 1px solid #ddd;
+}
+
+/* COLLAPSED STATE */
+.side-panel.closed {
+  width: 50px;
+}
+
+/* CENTER PANEL AUTO EXPAND */
+.center-panel {
+  flex: 1;
+  overflow: auto;
+  padding: 10px;
+}
+
+/* TOGGLE BUTTON */
+.toggle-btn-left {
+  position: absolute;
+  top: 8px;
+  right: 8px;   /* always inside */
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  border: none;
+  background: #007bff;
+  color: #fff;
+  cursor: pointer;
+  z-index: 10;
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* pushes items to edges */
+  padding: 8px 10px;
+  /* border-bottom: 1px solid #ddd; */
+}
+
+.panel-header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; /* pushes items to edges */
+  padding: 8px 10px;
+  /* border-bottom: 1px solid #ddd; */
+}
+.toggle-btn-right {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  border: none;
+  background: #007bff;
+  color: #fff;
+  cursor: pointer;
+  z-index: 20;
+}
+
+/* RIGHT BUTTON POSITION */
+.side-panel.right {
+  position: relative;
+}
+
+/* KEEP BUTTON VISIBLE EVEN WHEN CLOSED */
+.side-panel.closed .toggle-btn-left {
+  display: block;
+}
+
+.side-panel.closed .toggle-btn-right {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* PANEL CONTENT */
+.panel-content {
+  padding: 40px 10px 10px 10px; /* top space for button */
+  height: 100%;
+  overflow: auto;
+}
+
+/* COLLAPSED LABEL */
+.collapsed-label {
+  writing-mode: vertical-rl;
+  /* transform: rotate(180deg); */
+  text-align: center;
+  cursor: pointer;
+
+  font-size: 13px;       /* not too big */
+  font-weight: 400;      /* NOT bold */
+  color: #555;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 100%;
+  /* width: 100%; */
+}
+
+/* PANEL CLOSED STYLE */
+.side-panel.closed {
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.collapsed-label:hover {
+  background: #e9ecef;
+  color: #000;
+}
+
+.component-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  cursor: grab;
+}
+
+.component-card:hover {
+  background: #eef4ff;
+  border-color: #0d6efd;
+}
+
+/* SECTION */
+.section-card {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-title-blue {
+  color: #0d6efd;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* FIELD */
+.field-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+
+.field-header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.action {
+    display: flex;
+    width: 60px;
+    justify-content: space-between;
+}
+
+.req {
+  color: red;
+}
+
+/* BUTTONS */
+.icon-btn {
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  color: #fff;
+}
+
+.icon-btn.blue {
+  background: #0d6efd;
+}
+
+.icon-btn.red {
+  background: #dc3545;
+}
+
+/* PROPERTY */
+.property-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 15px;
+  border: 1px solid #ddd;
+}
+
+/* HEADER */
+.property-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.property-header .title {
+  font-weight: 600;
+}
+
+/* SECTION */
+.property-section {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 1px solid #eee;
+}
+
+.section-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* FORM */
+.form-group {
+  margin-bottom: 8px;
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* OPTIONS */
+.option-item {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border: 1px solid #ddd;
+  padding: 6px;
+  border-radius: 6px;
+  margin-bottom: 5px;
+}
+
+.option-input {
+  flex: 1;
+  border: none;
+  outline: none;
+}
+
+.add-option-box {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+/* BUTTONS */
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  color: #fff;
+}
+
+.icon-btn.red {
+  background: #dc3545;
+}
+
+/* FOOTER */
+.property-footer {
+  margin-top: 10px;
+  text-align: right;
+}
+
+
+
+button:focus,
+button:active,
+.btn:focus,
+.btn:active,
+[role="button"]:focus {
+  /* outline: none !important; */
+  box-shadow: none !important;
+}
+
+.drag-placeholder {
+  background: #e9ecef;
+  border: 2px dashed #6c757d;
+  min-height: 50px;
+  margin-top: 10px;
+}
+
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 5px;
+  background: white;
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms ease;
+}
+
+.context-menu {
+  position: fixed;
+  background: white;
+  border: 1px solid #ccc;
+  z-index: 1000;
+  width: 150px;
+}
+
+.context-menu div {
+  padding: 8px;
+  cursor: pointer;
+}
+
+.context-menu div:hover {
+  background: #f1f1f1;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.row[cdkDropList] {
+  min-height: 60px;
+}
+
+/* [cdkDrag]{
+    display: block;
+    width: 100%;
+} */
+
+.field-box {
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.field-palette {
+  margin-top: 10px;
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  background: #fff;
+  cursor: grab;
+}
+
+.palette-item:hover {
+  background: #eef4ff;
+  border-color: #0d6efd;
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;              /* space between icon & text */
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #0d6efd;
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn-icon i {
+  font-size: 16px;
+}

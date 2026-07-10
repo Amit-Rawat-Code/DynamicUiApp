@@ -1,0 +1,26 @@
+<div class="field-card">
+  <div class="field-header">
+    <div class="action">
+      <span
+        cdkDragHandle
+        title="Drag to change position"
+        (click)="$event.stopPropagation()"
+        style="cursor: move"
+        ><i class="bi bi-arrows-move"></i
+      ></span>
+      <span
+        style="cursor: pointer"
+        title="Copy"
+        >⧉</span
+      >
+    </div>
+    <div class="actions">
+      <span class="btn" title="Edit" (click)="edit.emit(field)">
+        <i class="bi bi-pencil-square"></i>
+      </span>
+      <span class="btn" ><i class="bi bi-trash"></i></span>
+    </div>
+  </div>
+
+  <input class="form-control mb-1" [placeholder]="field.label" disabled />
+</div>
